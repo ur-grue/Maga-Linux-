@@ -1,0 +1,11 @@
+/* MAGA — Make Anything Great Again */
+#custom-maga {
+  padding: 0 10px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+}
+#custom-maga.landslide { color: #e8e8e8; }
+#custom-maga.winning   { color: #f0c674; }
+#custom-maga.rigged    { color: #cc6666; animation: maga-blink 1.5s steps(2) infinite; }
+
+@keyframes maga-blink { to { color: #e8e8e8; } }

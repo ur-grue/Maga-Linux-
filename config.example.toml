@@ -1,0 +1,14 @@
+# Copy to ~/.config/maga/config.toml
+
+[general]
+color = "auto"        # auto | always | never   (NO_COLOR is respected)
+slogan = ""           # override, e.g. "Make Dotfiles Great Again"
+
+[notify]
+battery_threshold = 15    # percent, only while discharging
+disk_threshold = 95       # percent used on /
+cooldown_minutes = 30     # per event type
+
+[waybar]
+# Placeholders: {approval} {honest} {cpu} {mem} {disk}
+format = "MAGA · APPROVAL {approval}%"
