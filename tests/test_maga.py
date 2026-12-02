@@ -168,7 +168,7 @@ class TestCli(unittest.TestCase):
         self.assertIn("1,337 (pacman)", p.stdout)
 
     def test_cnf_keeps_real_message_and_exit_code(self):
-        p = self.run_cli("cnf", "sl")
+        p = self.run_cli("cnf", "--shell", "bash", "sl")   # pin the shell: $SHELL varies
         self.assertEqual(p.returncode, 127)
         self.assertIn("sl: command not found", p.stderr)
         p = self.run_cli("cnf", "--joke-only", "sl")

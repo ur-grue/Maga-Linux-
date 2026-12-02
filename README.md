@@ -35,7 +35,7 @@ part — comes with **the real fact and the exact command to fix it.**
 ## Get it. Get it now. Before it's gone (it won't be gone, it's open source)
 
 ```bash
-pipx install git+https://github.com/maga-linux/maga-linux
+pipx install git+https://github.com/ur-grue/maga-linux
 ```
 
 The Arch people, the Omarchy people — fantastic people, very loyal — get it from the AUR:
@@ -47,7 +47,7 @@ yay -S maga-linux-git
 You don't even want to install it? You just want to look? Many people are like that. Smart:
 
 ```bash
-uvx --from git+https://github.com/maga-linux/maga-linux maga --demo fetch
+uvx --from git+https://github.com/ur-grue/maga-linux maga --demo fetch
 ```
 
 Pure Python standard library. **Zero dependencies.** The best zero. Works fully offline,
