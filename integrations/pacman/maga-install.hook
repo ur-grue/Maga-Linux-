@@ -1,0 +1,11 @@
+# maga: install commentary. Installed by the AUR package to /usr/share/libalpm/hooks/; manual: /etc/pacman.d/hooks/maga-install.hook
+[Trigger]
+Operation = Install
+Type = Package
+Target = *
+
+[Action]
+Description = The President comments on this install...
+When = PostTransaction
+Exec = /usr/bin/maga hook install
+NeedsTargets

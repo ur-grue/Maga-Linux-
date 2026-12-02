@@ -11,7 +11,8 @@ The easiest — and most important — contribution is **better jokes**.
 - **The data stays real.** Never alter exit codes, error messages or security findings. Only the commentary is absurd.
 - **Punch at software, not at people.** Distros, init systems, editors, package managers — fair game. Users, maintainers, groups of people — not.
 - **No network, no dependencies.** Standard library only. Works offline on a fresh install.
-- `maga deport` and friends **never** remove or change anything.
+- **No finding without a fix.** A finding without the real fact and the command to act on it is just noise.
+- `maga drain`, `maga doge` and friends **never** remove or change anything themselves.
 
 ## Development
 

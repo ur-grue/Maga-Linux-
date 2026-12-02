@@ -1,0 +1,11 @@
+# maga: remove commentary. Installed by the AUR package to /usr/share/libalpm/hooks/; manual: /etc/pacman.d/hooks/maga-remove.hook
+[Trigger]
+Operation = Remove
+Type = Package
+Target = *
+
+[Action]
+Description = The President comments on this remove...
+When = PostTransaction
+Exec = /usr/bin/maga hook remove
+NeedsTargets

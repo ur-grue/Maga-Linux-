@@ -12,3 +12,7 @@ cooldown_minutes = 30     # per event type
 [waybar]
 # Placeholders: {approval} {honest} {cpu} {mem} {disk}
 format = "MAGA · APPROVAL {approval}%"
+
+[react]
+# Long-running commands get praise when they finish. Seconds (the shell hooks check from 10 up).
+slow_seconds = 10

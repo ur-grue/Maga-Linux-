@@ -57,13 +57,11 @@
       "When I took over this computer it was a disaster. Total disaster. Now look at it.",
       "We have the best processes. The best threads. Some of them are zombies, but very fine zombies.",
       "I alone can fix it. Except for the bootloader. Nobody can fix the bootloader.",
-      "We're going to make the terminal so great, people will forget the GUI ever existed.",
-      "Some people say I use Arch. I never said that. But I do. By the way."
+      "I have a 3,000-line .vimrc. Nobody has seen a config like it. I've never opened a file with it. Beautiful config."
     ]
   },
   "scapegoats": [
     "the previous administration (your last kernel)",
-    "Radical Left GNOME developers",
     "the Systemd Deep State",
     "Fake News from /dev/null",
     "Crooked Cron",
@@ -73,12 +71,13 @@
     "Windows. It's always Windows.",
     "Low-Energy Laptop Battery",
     "the Snap Cartel",
-    "a 400-pound hacker sitting on his bed",
     "the Rust Evangelists",
     "people who still use nano",
     "the Flatpak-Industrial Complex",
     "someone who has never read the Arch Wiki",
-    "a Vim user who could not exit"
+    "a Vim user who could not exit",
+    "a 400-megabyte node_modules folder, sitting on its bed",
+    "the GNOME Design Team, who removed the button you were looking for"
   ],
   "unit_nicknames": [
     "Crooked {u}",
@@ -121,10 +120,6 @@
       "It was the most stable crash in history."
     ],
     [
-      "What about the zombie processes?",
-      "Very fine people. On both sides of the fork."
-    ],
-    [
       "Will you release the full logs?",
       "We have the logs. They're beautiful logs. Maybe we release them, maybe we don't."
     ],
@@ -143,17 +138,21 @@
     [
       "Tabs or spaces?",
       "Huge question. Tremendous. We'll have an announcement in two weeks."
+    ],
+    [
+      "What about the zombie processes?",
+      "Not zombies. They're waiting for their parent. Very loyal. The parent is golfing."
     ]
   ],
   "orphans_none": [
-    "Zero orphans. We have the strongest dependency tree. Everyone has a home.",
+    "Zero orphans. The swamp is already drained. Every package has a home.",
     "No unneeded packages. Every package is very needed. Believe me."
   ],
   "orphans_some": [
-    "These packages came here with no dependents. No paperwork. Nobody needs them.",
-    "Some of these packages, frankly, are not sending their best."
+    "Nobody depends on these packages. Nobody. Not even the AUR helper that brought them here.",
+    "This is the swamp. Look at it. Beautiful swamp, but it has to be drained."
   ],
-  "orphans_footer": "Nothing has been removed. Due process is real. Deportation remains the responsibility of your package manager.",
+  "orphans_footer": "Nothing has been removed. Draining remains the responsibility of your package manager.",
   "pardon_none": [
     "No failed services. Every service is loyal. Very loyal.",
     "Zero failures. The cleanest record in the history of init systems."
@@ -207,10 +206,398 @@
   "cnf": [
     "'{cmd}'? Never heard of it. I don't know {cmd}. Maybe I took one picture with it.",
     "'{cmd}' does not exist. Total fake command. Many people tried to run it. Very sad.",
-    "'{cmd}' was deported. It had no package. No paperwork. Nothing.",
     "Nobody types commands better than me. Nobody. But '{cmd}' — not a real command.",
-    "'{cmd}' was a very low-ranking command. Barely knew it. Coffee boy.",
     "We looked everywhere for '{cmd}'. Everywhere. Even in $PATH. Witch hunt.",
-    "'{cmd}': covfefe."
-  ]
+    "'{cmd}' is not in $PATH. We're going to build a $PATH, a beautiful $PATH, and '{cmd}' is going to pay for it.",
+    "'{cmd}' was a very low-ranking command. I barely knew it. It fetched the coffee. Not the fastfetch. The coffee."
+  ],
+  "cnf_suggest": [
+    "You meant '{match}'. Everybody knows that. Sleepy fingers.",
+    "'{cmd}'? Fake news. The real command is '{match}'. Tremendous command. I know it very well."
+  ],
+  "cnf_special": {
+    "apt": "'apt' on this soil? A foreign package manager. 145% tariff. Not allowed.",
+    "apt-get": "'apt-get' is a foreign package manager. Massive tariffs. Go back to Debian.",
+    "pacman": "'pacman' is not on this system. Very sad. It eats dependencies like nobody else.",
+    "dnf": "'dnf' — Did Not Find. They named it after themselves. Very honest, actually.",
+    "yum": "'yum' was a different administration. Discontinued. Very low energy.",
+    "brew": "'brew' was imported from California. We don't do that here.",
+    "winget": "'winget'? Not on this soil. This is a Linux nation.",
+    "choco": "'choco' — Windows chocolate. Very bad chocolate. Tremendous tariffs.",
+    "snap": "'snap' is not installed. The Snap Cartel has been defeated. Historic.",
+    "emacs": "'emacs' is not installed. An operating system with no good editor. We've seen it.",
+    "vim": "'vim' not found. Somebody exited it. First time in history.",
+    "sl": "'sl'. The train has left the station. Like the train of greatness. You missed it.",
+    "cd..": "'cd..' — a very DOS-like typo. Windows influence. Sad!",
+    "sudo!!": "Nobody gives orders to sudo. Except me. Try 'sudo !!' with a space."
+  },
+  "truth_templates": [
+    "Just ran `maga status` on my {name} machine. Memory at {mem}%. {mem_rating}. Nobody has ever used RAM like this. Sad!",
+    "My {name} box has been up for {uptime}. Longest uptime in history. The Fake News won't report it.",
+    "Disk {disk}% full. Full of WINNING. We will build a new partition and the cloud will pay for it!",
+    "Official approval rating of my {name} install: 100%. Fake pollsters say {honest}%. Rigged!",
+    "Kernel {kernel}. A very fine kernel. Some people say the best kernel. Linus called me, crying.",
+    "{procs} processes running on my {name} machine right now. Biggest crowd in the history of this laptop!",
+    "{packages} packages installed. {packages}! Every one of them a very fine package. Made in {name}.",
+    "Load average {load}. When it goes up: strength. When it goes down: efficiency. Either way, we WIN.",
+    "My CPU is at {cpu}%. {cpu_rating}. A CPU that knows it has already won. #NoThrottling",
+    "Just drained the swamp on my {name} box. Well, listed it. Due process. VERY fair.",
+    "Breaking: {name} has more cores than ever before. {cores}! Some distributions have fewer. Sad!"
+  ],
+  "rally_chants": [
+    "Four more cores!",
+    "Lock the root!",
+    "Build the firewall!",
+    "Drain the swamp!",
+    "U-S-B! U-S-B!",
+    "Make Arch great again!"
+  ],
+  "spin": {
+    "updates": {
+      "ok": [
+        "Fully updated. The most up-to-date system in history."
+      ],
+      "info": [
+        "We don't know about updates. Nobody knows. Maybe we find out, maybe we don't."
+      ],
+      "warn": [
+        "Updates are coming. Beautiful updates. Waiting at the border. Let them in."
+      ],
+      "crit": [
+        "So many updates. Record numbers. The previous administration never updated anything."
+      ]
+    },
+    "failed": {
+      "ok": [
+        "Every service is loyal. Very loyal."
+      ],
+      "info": [
+        "No systemd to ask. A very independent system."
+      ],
+      "crit": [
+        "Services have failed. Not our fault. But here's how you fix it:"
+      ]
+    },
+    "disk": {
+      "ok": [
+        "Plenty of space. Beautiful open space."
+      ],
+      "warn": [
+        "The disk is getting full. Full of greatness. But we need room for more greatness."
+      ],
+      "crit": [
+        "The disk is almost full. Historic levels. We have to act. Now."
+      ]
+    },
+    "memory": {
+      "ok": [
+        "Memory is strong. Very strong."
+      ],
+      "warn": [
+        "Memory is being used like never before. Some processes are taking advantage."
+      ]
+    },
+    "reboot": {
+      "ok": [
+        "No reboot needed. We never reboot. Never."
+      ],
+      "warn": [
+        "A new kernel is waiting. A beautiful kernel. It's time for a peaceful transfer of power."
+      ]
+    },
+    "firewall": {
+      "ok": [
+        "The wall is up. Big, beautiful wall."
+      ],
+      "info": [
+        "The wall is classified. Root only."
+      ],
+      "warn": [
+        "No wall. But nobody's coming in. Yet."
+      ],
+      "crit": [
+        "Open borders! Ports wide open to the network and no wall. Total disaster."
+      ]
+    },
+    "ports": {
+      "ok": [
+        "Nothing listens on the network. Very secure. Like Fort Knox."
+      ],
+      "info": [
+        "These ports are open to the outside. We need to know who they are."
+      ]
+    },
+    "orphans": {
+      "ok": [
+        "No orphans. The swamp is drained."
+      ],
+      "info": [
+        "Some packages nobody needs. The swamp. Drain it:"
+      ]
+    },
+    "waste": {
+      "ok": [
+        "Very little waste. Very efficient. DOGE approves."
+      ],
+      "info": [
+        "Gigabytes of waste. Fraud, waste and abuse. DOGE will find it."
+      ],
+      "warn": [
+        "Massive waste. Tremendous waste. Call DOGE immediately."
+      ]
+    },
+    "config": {
+      "ok": [
+        "All config files merged. Every deal is closed."
+      ],
+      "warn": [
+        "Unmerged config files. Very bad deals, negotiated by the previous administration. Renegotiate them."
+      ]
+    }
+  },
+  "briefing_verdict": {
+    "ok": "Total and complete victory. The system is perfect. Nobody has seen a system like this.",
+    "warn": "Some problems. Very small problems. Fake problems, mostly. But fix them anyway.",
+    "crit": "We have a situation. A very serious situation. Fix the red ones first. Believe me."
+  },
+  "doge_intro": [
+    "The Department of Gigabyte Efficiency has completed its audit. We found waste. So much waste.",
+    "DOGE has looked at every directory. Every single one. Here is the fraud, waste and abuse:"
+  ],
+  "doge_outro": [
+    "DOGE deletes nothing. DOGE only finds. You sign the order. That's democracy."
+  ],
+  "react": {
+    "fail": [
+      "Wrong!",
+      "Total disaster. A complete and total disaster.",
+      "That command failed. We inherited it from the previous administration. It was a mess.",
+      "When we took over this shell, it was a total catastrophe. Now look. Still failing. But less.",
+      "I don't take responsibility at all.",
+      "Exit code {rc}. Rigged. The exit code was rigged.",
+      "Very unfair. Nobody has been treated more unfairly than this command.",
+      "Sad!",
+      "We're looking into it. Very strongly. We'll know in two weeks.",
+      "That's not a failure. Many people are calling it the most successful failure in history.",
+      "A witch hunt. Exit code {rc}. Total witch hunt.",
+      "Failed. And you know who's responsible? Not me. Somebody else. Many people know who.",
+      "The fake news will say it failed. And it did fail. But they will say it in a very nasty way.",
+      "Exit code {rc}. Which reminds me — the exit codes, they used to be zero. Beautiful zeros. Everybody had zeros. And then... anyway, it failed."
+    ],
+    "interrupted": [
+      "You interrupted me. Very rude. Very nasty.",
+      "Somebody pulled the plug. We'll find out who. We always find out.",
+      "Ctrl-C. A coup. A very small coup. It didn't work."
+    ],
+    "denied": [
+      "Permission denied. The deep state. They don't want you to have it.",
+      "Not allowed. Can you believe it? In your own computer!"
+    ],
+    "killed": [
+      "Killed. The OOM killer did it. Nobody knows who the OOM killer is. Very mysterious. Very radical.",
+      "Exit {rc}. They took it out. A hit job. We will investigate."
+    ],
+    "segfault": [
+      "Segmentation fault. The core was dumped. Many people are saying it was a hoax.",
+      "Segfault. A very bad pointer. Nobody had seen a pointer like this. Total disaster."
+    ],
+    "slow_ok": [
+      "That took {dur}. Nobody has ever waited so long. And it was worth it. Tremendous.",
+      "{dur}. Long. Very long. But they said it couldn't be done, and we did it.",
+      "Done after {dur}. People were standing in line. The line went around the block."
+    ],
+    "slow_fail": [
+      "{dur}, and then it failed. {dur}! Witch hunt.",
+      "We waited {dur} for this. A disaster. A very slow disaster."
+    ],
+    "commands": {
+      "git": [
+        "Git said no. Rejected! They don't want our commits. Our commits are the best commits.",
+        "Merge conflict? We don't have conflicts. We have deals. Bad deals, made by the other branch."
+      ],
+      "ssh": [
+        "Could not connect. They closed the border. On us!",
+        "The server won't talk to us. Very disrespectful. We used to have a great relationship."
+      ],
+      "make": [
+        "The build failed. We will build a better build, and the compiler is going to pay for it."
+      ],
+      "cmake": [
+        "The build failed. We will build a better build, and the compiler is going to pay for it."
+      ],
+      "ninja": [
+        "The build failed. We will build a better build, and the compiler is going to pay for it."
+      ],
+      "cargo": [
+        "The Rust compiler said no. Very strict. Very nasty. They borrow, they never give back."
+      ],
+      "npm": [
+        "npm failed. 400 megabytes of node_modules and it still failed. Sitting on its bed."
+      ],
+      "pnpm": [
+        "Another JavaScript disaster. Many people are saying the worst disaster."
+      ],
+      "yarn": [
+        "Another JavaScript disaster. Many people are saying the worst disaster."
+      ],
+      "pip": [
+        "pip failed. Externally managed environment. They manage everything now. Very sad."
+      ],
+      "python": [
+        "A traceback. A very long traceback. Fake traceback. Read it anyway."
+      ],
+      "python3": [
+        "A traceback. A very long traceback. Fake traceback. Read it anyway."
+      ],
+      "docker": [
+        "Docker failed. The containers. They don't contain anything anymore. Total disaster."
+      ],
+      "sudo": [
+        "Even sudo said no. Unbelievable. Disloyal."
+      ],
+      "pacman": [
+        "The update was rigged. Totally rigged. Read the error. It's real. Believe me."
+      ],
+      "yay": [
+        "The AUR failed us. Foreign packages. Very unreliable. We told you."
+      ],
+      "paru": [
+        "The AUR failed us. Foreign packages. Very unreliable. We told you."
+      ],
+      "apt": [
+        "apt failed. Debian. Very old. Very stable. Too stable, some say."
+      ],
+      "apt-get": [
+        "apt failed. Debian. Very old. Very stable. Too stable, some say."
+      ],
+      "dnf": [
+        "DNF. Did Not Finish. They named it after themselves."
+      ],
+      "systemctl": [
+        "systemd said no. The Systemd Deep State. 1.4 million lines of code, and it says no."
+      ],
+      "curl": [
+        "The website won't answer. Shut down. Probably the fake news."
+      ],
+      "wget": [
+        "The website won't answer. Shut down. Probably the fake news."
+      ],
+      "ping": [
+        "No answer. Nobody is home. Very low energy network."
+      ],
+      "cd": [
+        "That directory doesn't exist. It never existed. Fake directory."
+      ],
+      "rm": [
+        "Couldn't remove it. Some files, you can't get rid of them. Believe me, I know."
+      ],
+      "cp": [
+        "Couldn't copy it. Very hard to copy. Many have tried. Nobody copies like me."
+      ],
+      "mv": [
+        "It won't move. Very stubborn file. Low energy."
+      ],
+      "vim": [
+        "Vim crashed? Nobody exits Vim like that. Nobody."
+      ],
+      "nvim": [
+        "Neovim failed. Very modern. Very Lua. Still failed."
+      ]
+    },
+    "ignore_fail": [
+      "grep",
+      "rg",
+      "egrep",
+      "fgrep",
+      "test",
+      "[",
+      "[[",
+      "false",
+      "diff",
+      "cmp",
+      "which",
+      "command",
+      "type",
+      "pgrep",
+      "pidof",
+      "git-diff",
+      "less",
+      "more",
+      "man",
+      "fzf",
+      "read",
+      "exit",
+      "return"
+    ],
+    "ignore_slow": [
+      "vim",
+      "nvim",
+      "vi",
+      "nano",
+      "emacs",
+      "hx",
+      "less",
+      "more",
+      "man",
+      "ssh",
+      "mosh",
+      "top",
+      "htop",
+      "btop",
+      "tmux",
+      "screen",
+      "watch",
+      "tail",
+      "journalctl",
+      "python",
+      "python3",
+      "ipython",
+      "node",
+      "sudo",
+      "su",
+      "bash",
+      "zsh",
+      "fish",
+      "sh",
+      "mpv",
+      "ranger",
+      "yazi",
+      "lazygit",
+      "tig",
+      "fzf",
+      "git",
+      "sleep",
+      "yay",
+      "paru",
+      "pacman",
+      "apt",
+      "dnf",
+      "docker"
+    ]
+  },
+  "hooks": {
+    "pacman_upgrade": [
+      "{n} packages upgraded. The biggest upgrade in history. Maybe ever.",
+      "{n} packages. Upgraded. Many people said it couldn't be done. Promises made, promises kept."
+    ],
+    "pacman_install": [
+      "{n} new package(s): {names}. Very fine packages. We let them in. Legally.",
+      "Welcome, {names}. Fantastic package. We've been looking forward to it."
+    ],
+    "pacman_remove": [
+      "{n} package(s) removed: {names}. You're fired!",
+      "{names}: gone. Draining the swamp. One package at a time."
+    ],
+    "kernel": "A new kernel. A beautiful kernel. It's time for a peaceful transfer of power: reboot when you can.",
+    "nvidia": "NVIDIA was updated. Very nasty company. Linus said so, many years ago. Reboot, and pray.",
+    "apt": [
+      "The packages have been processed. Very well processed. Nobody processes packages like Debian.",
+      "dpkg is done. Slow. Very careful. Like a very old, very stable man."
+    ]
+  },
+  "sudo": {
+    "passprompt": "[maga] Password for %p. The best password. Many people say so: ",
+    "badpass": "Wrong password! Fake password. Sad! Try again.",
+    "lecture": "Folks, we trust you have received the usual lecture from the System Administrator.\nIt's a beautiful lecture. It boils down to three things, very simple:\n\n    #1) Respect the privacy of others. Very important.\n    #2) Think before you type. I always think. Many people don't.\n    #3) With great power comes great responsibility. And nobody has more power than root.\n\n"
+  }
 }

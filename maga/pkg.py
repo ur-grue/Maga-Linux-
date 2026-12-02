@@ -49,8 +49,35 @@ class Adapter:
     def update_cmds(self) -> list[list[str]]:
         raise NotImplementedError
 
+    cache_dir: str | None = None
+
     def orphans(self) -> list[str] | None:
-        """Unneeded packages. None = could not determine."""
+        """Unneeded packages. None = could not determine. Cached per run (can be slow)."""
+        if not hasattr(self, "_orphan_cache"):
+            self._orphan_cache = self._orphans()
+        return self._orphan_cache
+
+    def _orphans(self) -> list[str] | None:
+        return None
+
+    def pending(self) -> list[str] | None:
+        """Pending updates from local metadata (no network). None = can't tell."""
+        return None
+
+    def pending_hint(self) -> str:
+        return ""
+
+    def clean_cache_cmd(self) -> str:
+        return ""
+
+    def remove_orphans_cmd(self) -> str:
+        return ""
+
+    def merge_configs_cmd(self) -> str:
+        return ""
+
+    def foreign(self) -> list[str] | None:
+        """Installed packages that came from no configured repository (e.g. the AUR)."""
         return None
 
     def sources(self) -> list[str]:
@@ -64,10 +91,39 @@ class Adapter:
 class Pacman(Adapter):
     name, binary, families = "pacman", "pacman", ("arch",)
 
+    cache_dir = "/var/cache/pacman/pkg"
+
+    def pending(self):
+        if not shutil.which("checkupdates"):
+            return None
+        rc, out = run(["checkupdates", "--nocolor"], timeout=60)
+        if rc == 2:  # no updates
+            return []
+        return [l.split()[0] for l in out.splitlines() if l.strip()] if rc == 0 else None
+
+    def pending_hint(self):
+        return "sudo pacman -S pacman-contrib   # provides checkupdates"
+
+    def clean_cache_cmd(self):
+        return "sudo paccache -rk2   # keep 2 versions" if shutil.which("paccache") else "sudo pacman -Sc"
+
+    def remove_orphans_cmd(self):
+        return "sudo pacman -Rns $(pacman -Qtdq)"
+
     def update_cmds(self):
+        for helper in ("paru", "yay"):  # AUR helpers elevate themselves and update the AUR too
+            if shutil.which(helper):
+                return [[helper, "-Syu"]]
         return [[*_priv(), "pacman", "-Syu"]]
 
-    def orphans(self):
+    def foreign(self):
+        rc, out = run(["pacman", "-Qmq"])
+        return out.split() if rc in (0, 1) else None
+
+    def merge_configs_cmd(self):
+        return "sudo pacdiff   # from pacman-contrib"
+
+    def _orphans(self):
         rc, out = run(["pacman", "-Qtdq"])
         if rc in (0, 1):  # pacman exits 1 when there are no orphans
             return out.split()
@@ -75,7 +131,8 @@ class Pacman(Adapter):
 
     def sources(self):
         hosts = []
-        for f in ["/etc/pacman.d/mirrorlist", "/etc/pacman.conf", *glob.glob("/etc/pacman.d/*")]:
+        files = dict.fromkeys(["/etc/pacman.conf", *sorted(glob.glob("/etc/pacman.d/*"))])
+        for f in (f for f in files if not f.endswith((".pacnew", ".pacsave"))):
             for line in _lines(f):
                 m = re.match(r"\s*Server\s*=\s*(\S+)", line)
                 if m and (h := _host(m.group(1))):
@@ -90,10 +147,24 @@ class Pacman(Adapter):
 class Apt(Adapter):
     name, binary, families = "apt", "apt-get", ("debian", "ubuntu")
 
+    cache_dir = "/var/cache/apt/archives"
+
+    def pending(self):
+        rc, out = run(["apt", "list", "--upgradable"], timeout=60)
+        if rc != 0:
+            return None
+        return [l.split("/")[0] for l in out.splitlines() if "/" in l and "[upgradable" in l]
+
+    def clean_cache_cmd(self):
+        return "sudo apt-get clean"
+
+    def remove_orphans_cmd(self):
+        return "sudo apt autoremove"
+
     def update_cmds(self):
         return [[*_priv(), "apt-get", "update"], [*_priv(), "apt-get", "upgrade"]]
 
-    def orphans(self):
+    def _orphans(self):
         rc, out = run(["apt-get", "--dry-run", "autoremove"])
         if rc != 0:
             return None
@@ -142,10 +213,29 @@ def _repo_hosts(pattern: str, keys=("baseurl", "metalink", "mirrorlist")) -> lis
 class Dnf(Adapter):
     name, binary, families = "dnf", "dnf", ("fedora", "rhel", "centos")
 
+    cache_dir = "/var/cache/dnf"
+
+    def pending(self):
+        rc, out = run(["dnf", "check-update", "-q", "--cacheonly"], timeout=60)
+        if rc == 0:
+            return []
+        if rc == 100:
+            return [l.split()[0] for l in out.splitlines() if l.strip() and not l.startswith(" ")]
+        return None
+
+    def clean_cache_cmd(self):
+        return "sudo dnf clean packages"
+
+    def merge_configs_cmd(self):
+        return "sudo rpmconf -a"
+
+    def remove_orphans_cmd(self):
+        return "sudo dnf autoremove"
+
     def update_cmds(self):
         return [[*_priv(), "dnf", "upgrade"]]
 
-    def orphans(self):
+    def _orphans(self):
         rc, out = run(["dnf", "repoquery", "--unneeded", "-q"], timeout=60)
         return out.split() if rc == 0 else None
 
@@ -160,11 +250,25 @@ class Dnf(Adapter):
 class Zypper(Adapter):
     name, binary, families = "zypper", "zypper", ("suse", "opensuse")
 
+    cache_dir = "/var/cache/zypp/packages"
+
+    def pending(self):
+        rc, out = run(["zypper", "--quiet", "--no-refresh", "list-updates"], timeout=60)
+        if rc != 0:
+            return None
+        return [c[2].strip() for c in (l.split("|") for l in out.splitlines()) if len(c) > 3 and c[0].strip() == "v"]
+
+    def clean_cache_cmd(self):
+        return "sudo zypper clean"
+
+    def remove_orphans_cmd(self):
+        return "sudo zypper rm --clean-deps <packages>   # review the list first"
+
     def update_cmds(self):
         return [[*_priv(), "zypper", "update"]]
 
-    def orphans(self):
-        rc, out = run(["zypper", "--quiet", "packages", "--orphaned"], timeout=60)
+    def _orphans(self):
+        rc, out = run(["zypper", "--quiet", "--no-refresh", "packages", "--unneeded"], timeout=60)
         if rc != 0:
             return None
         names = []
@@ -185,6 +289,12 @@ class Zypper(Adapter):
 class Nix(Adapter):
     name, binary, families = "nix", "nix-env", ("nixos",)
 
+    def pending_hint(self):
+        return "nix flake update / sudo nixos-rebuild switch --upgrade"
+
+    def remove_orphans_cmd(self):
+        return "nix-collect-garbage -d"
+
     def available(self):
         return bool(shutil.which("nixos-rebuild") or shutil.which("nix-env"))
 
@@ -193,7 +303,7 @@ class Nix(Adapter):
             return [[*_priv(), "nixos-rebuild", "switch", "--upgrade"]]
         return [["nix-channel", "--update"], ["nix-env", "-u"]]
 
-    def orphans(self):
+    def _orphans(self):
         rc, out = run(["nix-store", "--gc", "--print-dead"], timeout=120)
         return out.split() if rc == 0 else None
 
@@ -206,10 +316,18 @@ class Nix(Adapter):
 class Portage(Adapter):
     name, binary, families = "portage", "emerge", ("gentoo",)
 
+    cache_dir = "/var/cache/distfiles"
+
+    def clean_cache_cmd(self):
+        return "sudo eclean-dist   # from app-portage/gentoolkit"
+
+    def remove_orphans_cmd(self):
+        return "sudo emerge --ask --depclean"
+
     def update_cmds(self):
         return [[*_priv(), "emerge", "--sync"], [*_priv(), "emerge", "-avuDN", "@world"]]
 
-    def orphans(self):
+    def _orphans(self):
         rc, out = run(["emerge", "--pretend", "--quiet", "--depclean"], timeout=300)
         if rc != 0:
             return None
@@ -223,7 +341,70 @@ class Portage(Adapter):
         return hosts or ["distfiles.gentoo.org"]
 
 
-ADAPTERS: list[type[Adapter]] = [Pacman, Apt, Dnf, Zypper, Nix, Portage]
+class Apk(Adapter):
+    name, binary, families = "apk", "apk", ("alpine",)
+
+    cache_dir = "/var/cache/apk"
+
+    def pending(self):
+        rc, out = run(["apk", "version", "-l", "<"])
+        if rc != 0:
+            return None
+        return [l.split()[0] for l in out.splitlines()[1:] if l.strip()]
+
+    def clean_cache_cmd(self):
+        return "sudo apk cache clean"
+
+    def update_cmds(self):
+        return [[*_priv(), "apk", "update"], [*_priv(), "apk", "upgrade"]]
+
+    def sources(self):
+        return [h for line in _lines("/etc/apk/repositories")
+                if not line.strip().startswith("#") and (h := _host(line))]
+
+    def count(self):
+        rc, out = run(["apk", "info"])
+        return len(out.split()) if rc == 0 else None
+
+
+class Xbps(Adapter):
+    name, binary, families = "xbps", "xbps-install", ("void",)
+
+    cache_dir = "/var/cache/xbps"
+
+    def pending(self):
+        rc, out = run(["xbps-install", "-Mun"], timeout=60)
+        if rc not in (0, 6):
+            return None
+        return [l.split()[0] for l in out.splitlines() if l.strip()]
+
+    def clean_cache_cmd(self):
+        return "sudo xbps-remove -O"
+
+    def remove_orphans_cmd(self):
+        return "sudo xbps-remove -o"
+
+    def update_cmds(self):
+        return [[*_priv(), "xbps-install", "-Su"]]
+
+    def _orphans(self):
+        rc, out = run(["xbps-query", "-O"])
+        return [l.split()[1] for l in out.splitlines() if len(l.split()) > 1] if rc == 0 else None
+
+    def sources(self):
+        hosts = []
+        for f in glob.glob("/etc/xbps.d/*.conf") + glob.glob("/usr/share/xbps.d/*.conf"):
+            for line in _lines(f):
+                if line.strip().startswith("repository=") and (h := _host(line.split("=", 1)[1])):
+                    hosts.append(h)
+        return hosts or ["repo-default.voidlinux.org"]
+
+    def count(self):
+        rc, out = run(["xbps-query", "-l"])
+        return len(out.splitlines()) if rc == 0 else None
+
+
+ADAPTERS: list[type[Adapter]] = [Pacman, Apt, Dnf, Zypper, Nix, Portage, Apk, Xbps]
 
 
 def detect(d: Distro) -> Adapter | None:

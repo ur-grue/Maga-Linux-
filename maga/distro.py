@@ -28,6 +28,15 @@ SHORT_NAMES = {
     "void": "Void",
     "alpine": "Alpine",
     "gentoo": "Gentoo",
+    "rhel": "Red Hat",
+    "centos": "CentOS",
+    "rocky": "Rocky",
+    "almalinux": "Alma",
+    "elementary": "Elementary",
+    "zorin": "Zorin",
+    "cachyos": "CachyOS",
+    "kali": "Kali",
+    "garuda": "Garuda",
 }
 
 WSL_SLOGAN = "Make Windows Linux Again"
@@ -108,5 +117,7 @@ def slogan(d: Distro, override: str | None = None) -> str:
 
 
 def office(d: Distro) -> str:
-    return f"Office of the President of {d.short_name} Linux" if d.short_name not in (
-        "Nix", "Pop!_OS") else f"Office of the President of {d.short_name}"
+    short = d.short_name
+    if short in ("Linux", "Nix") or short.endswith(("OS", "_OS")) or d.wsl:
+        return f"Office of the President of {short}"
+    return f"Office of the President of {short} Linux"

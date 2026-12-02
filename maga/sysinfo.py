@@ -11,13 +11,21 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
-def run(cmd: list[str], timeout: float = 15) -> tuple[int, str]:
-    """Run a command, return (exit code, stdout+stderr). 127 if not installed."""
+def run(cmd: list[str], timeout: float = 15, merge: bool = False) -> tuple[int, str]:
+    """Run a command, return (exit code, stdout). 127 if not installed.
+
+    stderr is kept out of the data (progress noise is not a package name); with merge=True
+    it is used as a fallback when stdout is empty (some tools print --version there).
+    """
     if not shutil.which(cmd[0]):
         return 127, ""
     try:
-        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
-        return p.returncode, (p.stdout or "") + (p.stderr or "")
+        p = subprocess.run(cmd, capture_output=True, text=True, errors="replace",
+                           stdin=subprocess.DEVNULL, timeout=timeout)
+        out = p.stdout or ""
+        if merge and not out.strip():
+            out = p.stderr or ""
+        return p.returncode, out
     except subprocess.TimeoutExpired:
         return 124, ""
     except OSError:
@@ -98,7 +106,10 @@ def loadavg() -> tuple[float, float, float]:
 
 
 def process_count() -> int:
-    return sum(1 for p in os.listdir("/proc") if p.isdigit())
+    try:
+        return sum(1 for p in os.listdir("/proc") if p.isdigit())
+    except OSError:  # no procfs (not Linux)
+        return 0
 
 
 def kernel() -> str:
@@ -127,10 +138,11 @@ def battery() -> Battery | None:
     return None
 
 
-def failed_units() -> list[str]:
+def failed_units(strict: bool = False) -> list[str] | None:
+    """Failed systemd units. With strict=True, None means 'could not determine'."""
     rc, out = run(["systemctl", "--failed", "--no-legend", "--plain", "--no-pager"])
-    if rc == 127:
-        return []
+    if rc != 0:
+        return None if strict else []
     units = []
     for line in out.splitlines():
         parts = line.split()
@@ -147,12 +159,19 @@ def last_error() -> str | None:
     return None
 
 
+LOG_SOURCE = "journal"
+
+
 def journal_tail(n: int = 15) -> list[str]:
+    global LOG_SOURCE
+    n = max(1, n)
     rc, out = run(["journalctl", "-b", "-n", str(n), "-q", "--no-pager", "-o", "short"])
     if rc == 0 and out.strip():
+        LOG_SOURCE = "journal"
         return out.strip().splitlines()[-n:]
     rc, out = run(["dmesg", "--ctime"])
     if rc == 0 and out.strip():
+        LOG_SOURCE = "dmesg"
         return out.strip().splitlines()[-n:]
     return []
 
@@ -223,3 +242,35 @@ def identity() -> tuple[str, str]:
     except Exception:
         user = "patriot"
     return user, socket.gethostname()
+
+
+def cores() -> int:
+    return os.cpu_count() or 1
+
+
+def secrets() -> list[str]:
+    """Identifying strings that `classified` must never show."""
+    import socket
+    user, host = identity()
+    try:
+        fqdn = socket.getfqdn()
+    except OSError:
+        fqdn = ""
+    found = {user, host, host.split(".")[0], fqdn, fqdn.split(".")[0],
+             os.environ.get("SUDO_USER", ""), os.environ.get("USER", ""), os.environ.get("LOGNAME", "")}
+    return [x for x in found if x and x not in ("localhost", "root")]
+
+
+def unit_result(unit: str) -> str:
+    """Why a unit failed, e.g. 'exit-code (status 1) since Mon 09:14'."""
+    rc, out = run(["systemctl", "show", unit, "-p", "Result", "-p", "ExecMainStatus",
+                   "-p", "InactiveEnterTimestamp"])
+    if rc != 0:
+        return ""
+    props = dict(line.split("=", 1) for line in out.splitlines() if "=" in line)
+    parts = [props.get("Result", "")]
+    if props.get("ExecMainStatus", "0") not in ("", "0"):
+        parts.append(f"(status {props['ExecMainStatus']})")
+    if props.get("InactiveEnterTimestamp"):
+        parts.append("since " + props["InactiveEnterTimestamp"])
+    return " ".join(p for p in parts if p)

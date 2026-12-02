@@ -19,7 +19,7 @@ class Term:
             self.color = False
         else:
             self.color = sys.stdout.isatty()
-        self.width = min(shutil.get_terminal_size((80, 24)).columns, 78)
+        self.width = max(30, min(shutil.get_terminal_size((80, 24)).columns, 78))
 
     def c(self, text: str, *codes: str) -> str:
         if not self.color or not codes:

@@ -1,0 +1,11 @@
+# maga: upgrade commentary. Installed by the AUR package to /usr/share/libalpm/hooks/; manual: /etc/pacman.d/hooks/maga-upgrade.hook
+[Trigger]
+Operation = Upgrade
+Type = Package
+Target = *
+
+[Action]
+Description = The President comments on this upgrade...
+When = PostTransaction
+Exec = /usr/bin/maga hook upgrade
+NeedsTargets

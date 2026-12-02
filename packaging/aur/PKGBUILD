@@ -18,7 +18,7 @@ sha256sums=('SKIP')
 
 pkgver() {
   cd "$pkgname"
-  printf "r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+  printf "0.1.0.r%s.g%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
 }
 
 build() {
@@ -31,6 +31,9 @@ package() {
   python -m installer --destdir="$pkgdir" dist/*.whl
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   install -Dm644 EXECUTIVE_ORDER.md "$pkgdir/usr/share/licenses/$pkgname/EXECUTIVE_ORDER.md"
-  install -Dm644 integrations/omarchy/maga-notify.service "$pkgdir/usr/lib/systemd/user/maga-notify.service"
+  sed 's#%h/.local/bin/maga#/usr/bin/maga#' integrations/omarchy/maga-notify.service \
+    | install -Dm644 /dev/stdin "$pkgdir/usr/lib/systemd/user/maga-notify.service"
   install -Dm644 integrations/omarchy/maga-notify.timer "$pkgdir/usr/lib/systemd/user/maga-notify.timer"
+  # pacman commentary. Opt out: ln -s /dev/null /etc/pacman.d/hooks/maga-upgrade.hook
+  install -Dm644 -t "$pkgdir/usr/share/libalpm/hooks" integrations/pacman/*.hook
 }

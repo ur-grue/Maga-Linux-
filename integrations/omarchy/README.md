@@ -33,6 +33,9 @@ systemctl --user daemon-reload
 systemctl --user enable --now maga-notify.timer
 ```
 
+The unit expects `maga` at `~/.local/bin/maga` (pipx/pip --user). If yours lives elsewhere,
+adjust `ExecStart` (`which maga`). The AUR package installs the units with the right path.
+
 Every two minutes `maga notify` checks battery, disk and failed units, and issues an
 official statement via `notify-send` when something happens. Cooldowns prevent spam.
 Test it with `maga notify --test`.

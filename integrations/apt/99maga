@@ -1,0 +1,2 @@
+// maga for apt. Install: sudo cp 99maga /etc/apt/apt.conf.d/
+DPkg::Post-Invoke { "if [ -x /usr/bin/maga ]; then /usr/bin/maga hook apt </dev/null || true; fi"; };
