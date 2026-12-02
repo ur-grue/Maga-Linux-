@@ -76,7 +76,8 @@ class TestCli(unittest.TestCase):
 
     def test_every_command_runs(self):
         for cmd in ["status", "speech", "blame", "tariffs", "deport", "wall", "pardon", "approval",
-                    "election", "classified", "executive-order", "slogan"]:
+                    "election", "classified", "executive-order", "slogan",
+                    "fetch", "truth", "motd"]:
             with self.subTest(cmd=cmd):
                 p = self.run_cli(cmd)
                 self.assertIn(p.returncode, (0, 1), p.stderr)
@@ -85,6 +86,36 @@ class TestCli(unittest.TestCase):
     def test_update_dry_run_does_not_update(self):
         p = self.run_cli("update", "--dry-run")
         self.assertNotIn("Traceback", p.stderr)
+
+    def test_demo_fetch_has_hat(self):
+        p = self.run_cli("--demo", "fetch")
+        self.assertIn("GREAT AGAIN", p.stdout)
+        self.assertIn("1,337 (pacman)", p.stdout)
+
+    def test_cnf_keeps_real_message_and_exit_code(self):
+        p = self.run_cli("cnf", "sl")
+        self.assertEqual(p.returncode, 127)
+        self.assertIn("sl: command not found", p.stderr)
+        p = self.run_cli("cnf", "--joke-only", "sl")
+        self.assertNotIn("command not found", p.stderr)
+
+    def test_shell_hooks_are_valid_syntax(self):
+        import shutil
+        for sh in ("bash", "zsh", "fish"):
+            if not shutil.which(sh):
+                continue
+            hook = self.run_cli("init", sh).stdout
+            flag = ["--no-execute"] if sh == "fish" else ["-n"]
+            p = subprocess.run([sh, *flag], input=hook, capture_output=True, text=True)
+            self.assertEqual(p.returncode, 0, f"{sh}: {p.stderr}")
+
+    def test_bash_hook_end_to_end(self):
+        script = ('maga() { python3 -m maga --no-color --seed 1 "$@"; }\n'
+                  + self.run_cli("init", "bash", "--no-motd").stdout
+                  + "\ndefinitely_not_a_command_xyz\necho rc=$?\n")
+        p = subprocess.run(["bash", "-c", script], capture_output=True, text=True, cwd=ROOT)
+        self.assertIn("rc=127", p.stdout)
+        self.assertIn("definitely_not_a_command_xyz: command not found", p.stderr)
 
     def test_waybar_json(self):
         data = json.loads(self.run_cli("waybar").stdout)

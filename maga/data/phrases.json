@@ -1,16 +1,36 @@
 {
   "ratings": {
-    "low": ["TREMENDOUS", "VERY STRONG", "PERFECT", "SO EFFICIENT"],
-    "mid": ["BEAUTIFUL", "HUGE", "FANTASTIC", "VERY, VERY GOOD"],
-    "high": ["RECORD-BREAKING", "HISTORIC", "BIGLY", "LIKE NEVER BEFORE"],
-    "critical": ["THE MOST EVER", "UNPRECEDENTED", "NOBODY HAS SEEN THIS", "TOTALLY UNDER CONTROL"]
+    "low": [
+      "TREMENDOUS",
+      "VERY STRONG",
+      "PERFECT",
+      "SO EFFICIENT"
+    ],
+    "mid": [
+      "BEAUTIFUL",
+      "HUGE",
+      "FANTASTIC",
+      "VERY, VERY GOOD"
+    ],
+    "high": [
+      "RECORD-BREAKING",
+      "HISTORIC",
+      "BIGLY",
+      "LIKE NEVER BEFORE"
+    ],
+    "critical": [
+      "THE MOST EVER",
+      "UNPRECEDENTED",
+      "NOBODY HAS SEEN THIS",
+      "TOTALLY UNDER CONTROL"
+    ]
   },
-
   "quotes": {
     "memory_high": [
       "We have the best memory. We're using almost all of it. Other distributions waste their RAM by not using it.",
       "Free RAM is wasted RAM. We don't waste anything. We use it all. Everybody says so.",
-      "Some people say {mem}% memory is too much. Those people are not smart people."
+      "Some people say {mem}% memory is too much. Those people are not smart people.",
+      "Swap? We don't need swap. Swap is for losers. Low-energy distributions use swap."
     ],
     "memory_low": [
       "We have so much memory left over, we don't even know what to do with it. Tremendous reserves.",
@@ -18,7 +38,8 @@
     ],
     "cpu_high": [
       "The CPU is working harder than any CPU in history. {cpu}%. Total dedication. Believe me.",
-      "Our cores are on fire. And that's a good thing. That's called winning."
+      "Our cores are on fire. And that's a good thing. That's called winning.",
+      "My fans are the loudest fans. Huge fans. You can hear them from the parking lot."
     ],
     "cpu_low": [
       "The CPU is at {cpu}%. Very relaxed. Very confident. A CPU that knows it has already won.",
@@ -34,10 +55,12 @@
     "generic": [
       "This system is running better than ever. Many people are saying it's the best system they've ever seen.",
       "When I took over this computer it was a disaster. Total disaster. Now look at it.",
-      "We have the best processes. The best threads. Some of them are zombies, but very fine zombies."
+      "We have the best processes. The best threads. Some of them are zombies, but very fine zombies.",
+      "I alone can fix it. Except for the bootloader. Nobody can fix the bootloader.",
+      "We're going to make the terminal so great, people will forget the GUI ever existed.",
+      "Some people say I use Arch. I never said that. But I do. By the way."
     ]
   },
-
   "scapegoats": [
     "the previous administration (your last kernel)",
     "Radical Left GNOME developers",
@@ -50,9 +73,13 @@
     "Windows. It's always Windows.",
     "Low-Energy Laptop Battery",
     "the Snap Cartel",
-    "a 400-pound hacker sitting on his bed"
+    "a 400-pound hacker sitting on his bed",
+    "the Rust Evangelists",
+    "people who still use nano",
+    "the Flatpak-Industrial Complex",
+    "someone who has never read the Arch Wiki",
+    "a Vim user who could not exit"
   ],
-
   "unit_nicknames": [
     "Crooked {u}",
     "Low-Energy {u}",
@@ -60,7 +87,6 @@
     "Sleepy {u}",
     "Little {u}"
   ],
-
   "update_intro": [
     "We are bringing the packages back. Beautiful packages. Made right here.",
     "This will be the greatest update in the history of updates, maybe ever.",
@@ -75,7 +101,6 @@
     "The update was rigged. Totally rigged. We will be looking into it very strongly.",
     "This is a witch hunt against our package manager. The exit code is fake news. (It is not fake news. Read it carefully.)"
   ],
-
   "speech_openers": [
     "Thank you. Thank you very much. Please, sit down.",
     "Wow. What a crowd. What a beautiful crowd of processes.",
@@ -87,13 +112,39 @@
     "No more questions. Fake questions. Thank you."
   ],
   "press_questions": [
-    ["Why is swap in use?", "Fake question. Next."],
-    ["Is it true the system crashed last week?", "It was the most stable crash in history."],
-    ["What about the zombie processes?", "Very fine people. On both sides of the fork."],
-    ["Will you release the full logs?", "We have the logs. They're beautiful logs. Maybe we release them, maybe we don't."],
-    ["Is the kernel up to date?", "Nobody knows more about kernels than me."]
+    [
+      "Why is swap in use?",
+      "Fake question. Next."
+    ],
+    [
+      "Is it true the system crashed last week?",
+      "It was the most stable crash in history."
+    ],
+    [
+      "What about the zombie processes?",
+      "Very fine people. On both sides of the fork."
+    ],
+    [
+      "Will you release the full logs?",
+      "We have the logs. They're beautiful logs. Maybe we release them, maybe we don't."
+    ],
+    [
+      "Is the kernel up to date?",
+      "Nobody knows more about kernels than me."
+    ],
+    [
+      "Is it true you've never exited Vim?",
+      "I exit Vim better than anybody. Many people are saying I invented :wq."
+    ],
+    [
+      "Why do you run Linux on a ThinkPad from 2013?",
+      "Very strong ThinkPad. Built like a wall. They don't make them like that anymore."
+    ],
+    [
+      "Tabs or spaces?",
+      "Huge question. Tremendous. We'll have an announcement in two weeks."
+    ]
   ],
-
   "orphans_none": [
     "Zero orphans. We have the strongest dependency tree. Everyone has a home.",
     "No unneeded packages. Every package is very needed. Believe me."
@@ -103,7 +154,6 @@
     "Some of these packages, frankly, are not sending their best."
   ],
   "orphans_footer": "Nothing has been removed. Due process is real. Deportation remains the responsibility of your package manager.",
-
   "pardon_none": [
     "No failed services. Every service is loyal. Very loyal.",
     "Zero failures. The cleanest record in the history of init systems."
@@ -112,27 +162,26 @@
     "These services were treated very unfairly. Many people are saying they did nothing wrong.",
     "Full and unconditional pardons for the following patriots:"
   ],
-
   "approval_comments": [
     "Highest approval rating of any operating system. Ever.",
     "Independent polls are rigged. Our internal polls are fantastic.",
     "If you count the legal processes, we have 100%."
   ],
-
   "eo_titles": [
     "On Restoring Greatness to {mount}",
     "On Protecting the Sovereignty of {name}",
     "On Making the Bootloader Great Again",
     "On Ending the Woke Defragmentation Agenda",
-    "On Establishing the Department of Package Efficiency"
+    "On Establishing the Department of Package Efficiency",
+    "On Renaming the Gulf of /tmp",
+    "On Withdrawing from the Paris Systemd Agreement",
+    "On Designating Light Mode a Foreign Terrorist Organization"
   ],
-
   "classified_headers": [
     "TOP SECRET // NOFORN // FOUND IN A BOX NEXT TO THE TOILET",
     "CLASSIFIED // DECLASSIFIED BY THINKING ABOUT IT",
     "SECRET // REL TO ROOT ONLY"
   ],
-
   "battery": {
     "title": "Historic Battery Announcement",
     "body": [
@@ -154,5 +203,14 @@
       "{n} service(s) have failed: {units}. They were treated very, very unfairly."
     ],
     "closer": "Pardons are being considered."
-  }
+  },
+  "cnf": [
+    "'{cmd}'? Never heard of it. I don't know {cmd}. Maybe I took one picture with it.",
+    "'{cmd}' does not exist. Total fake command. Many people tried to run it. Very sad.",
+    "'{cmd}' was deported. It had no package. No paperwork. Nothing.",
+    "Nobody types commands better than me. Nobody. But '{cmd}' — not a real command.",
+    "'{cmd}' was a very low-ranking command. Barely knew it. Coffee boy.",
+    "We looked everywhere for '{cmd}'. Everywhere. Even in $PATH. Witch hunt.",
+    "'{cmd}': covfefe."
+  ]
 }

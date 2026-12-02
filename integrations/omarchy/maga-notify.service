@@ -3,4 +3,4 @@ Description=MAGA Office of the Press Secretary
 
 [Service]
 Type=oneshot
-ExecStart=%h/.local/bin/maga notify
+ExecStart=/usr/bin/env maga notify

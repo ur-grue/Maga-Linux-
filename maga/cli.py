@@ -7,7 +7,7 @@ import os
 import random
 import sys
 
-from . import __version__, commands, config, distro
+from . import __version__, commands, config, demo, distro
 from .render import Term
 
 COMMANDS = {
@@ -23,6 +23,11 @@ COMMANDS = {
     "election": ("Let installed desktop environments compete", commands.cmd_election),
     "classified": ("Show recent logs with redacted passages", commands.cmd_classified),
     "executive-order": ("Issue a decree on the current system situation", commands.cmd_executive_order),
+    "fetch": ("System info, neofetch-style, with a tremendous hat", commands.cmd_fetch),
+    "truth": ("Generate a postable statement about your system", commands.cmd_truth),
+    "motd": ("One-line greeting for your shell", commands.cmd_motd),
+    "init": ("Print shell integration (command-not-found + greeting)", commands.cmd_init),
+    "cnf": ("Command-not-found handler (used by `maga init`)", commands.cmd_cnf),
     "waybar": ("JSON output for a Waybar custom module", commands.cmd_waybar),
     "notify": ("Send press releases for system events (battery, disk, failed units)", commands.cmd_notify),
 }
@@ -39,6 +44,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--color", choices=["auto", "always", "never"], default=None)
     p.add_argument("--no-color", dest="color", action="store_const", const="never")
     p.add_argument("--seed", type=int, default=None, help="deterministic rhetoric (for tests and screenshots)")
+    p.add_argument("--demo", action="store_true", help="sample data from a busy Arch box (for screenshots)")
     sub = p.add_subparsers(dest="command", metavar="COMMAND")
     for name, (help_text, _) in COMMANDS.items():
         sp = sub.add_parser(name, help=help_text, description=help_text)
@@ -48,6 +54,16 @@ def build_parser() -> argparse.ArgumentParser:
             sp.add_argument("--limit", type=int, default=25)
         if name == "classified":
             sp.add_argument("-n", "--lines", type=int, default=15)
+        if name == "fetch":
+            sp.add_argument("--incognito", action="store_true", help="hide user and hostname")
+        if name == "truth":
+            sp.add_argument("-c", "--copy", action="store_true", help="copy to clipboard")
+        if name == "init":
+            sp.add_argument("shell", choices=["bash", "zsh", "fish"])
+            sp.add_argument("--no-motd", action="store_true", help="no greeting on shell start")
+        if name == "cnf":
+            sp.add_argument("cmd")
+            sp.add_argument("--joke-only", action="store_true")
         if name == "notify":
             sp.add_argument("--test", action="store_true", help="send a battery press release now")
     sub.add_parser("slogan", help="Print the slogan for this distribution")
@@ -60,7 +76,7 @@ def main(argv: list[str] | None = None) -> int:
     seed = args.seed if args.seed is not None else os.environ.get("MAGA_SEED")
     ctx = commands.Ctx(
         term=Term(args.color or cfg["general"].get("color", "auto")),
-        distro=distro.detect(),
+        distro=demo.activate() if args.demo else distro.detect(),
         cfg=cfg,
         phrases=commands.load_phrases(),
         rng=random.Random(int(seed) if seed is not None else None),

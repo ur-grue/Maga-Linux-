@@ -189,3 +189,37 @@ def approval_score(cpu: float, mem: float, disk: float, failed: int, swap: float
     score -= swap * 0.1
     score -= failed * 8
     return int(max(0, min(100, round(score))))
+
+
+def cpu_model() -> str:
+    model = ""
+    try:
+        for line in Path("/proc/cpuinfo").read_text(errors="replace").splitlines():
+            if line.startswith(("model name", "Hardware", "Model")):
+                model = line.split(":", 1)[1].strip()
+                break
+    except OSError:
+        pass
+    for noise in ("(R)", "(TM)", "CPU ", "Processor", "with Radeon Graphics"):
+        model = model.replace(noise, "")
+    model = " ".join(model.split()).split(" @ ")[0]
+    return f"{model or 'Unknown CPU'} ({os.cpu_count() or 1})"
+
+
+def shell() -> str:
+    return os.path.basename(os.environ.get("SHELL", "")) or "sh"
+
+
+def terminal() -> str:
+    return (os.environ.get("TERM_PROGRAM") or os.environ.get("TERMINAL")
+            or os.environ.get("TERM", "unknown"))
+
+
+def identity() -> tuple[str, str]:
+    import getpass
+    import socket
+    try:
+        user = getpass.getuser()
+    except Exception:
+        user = "patriot"
+    return user, socket.gethostname()

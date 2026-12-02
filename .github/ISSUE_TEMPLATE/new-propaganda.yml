@@ -1,0 +1,16 @@
+name: 🗞️ New propaganda
+description: Suggest a phrase, scapegoat, press question or executive order
+labels: ["propaganda", "good first issue"]
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options: [quote, scapegoat, command-not-found, press question, executive order title, other]
+  - type: textarea
+    id: phrase
+    attributes:
+      label: The phrase
+      description: Tremendous phrases only. Jokes about software, not about people who use it.
+    validations:
+      required: true

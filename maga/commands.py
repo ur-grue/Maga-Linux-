@@ -3,15 +3,14 @@
 from __future__ import annotations
 
 import datetime as dt
-import getpass
 import json
 import os
 import random
 import re
 import shlex
 import shutil
-import socket
 import subprocess
+import sys
 import time
 from collections import Counter
 from dataclasses import dataclass
@@ -488,7 +487,7 @@ def cmd_classified(ctx: Ctx, args) -> int:
         t.para("The documents could not be located. They were definitely here. (No journal or dmesg access.)")
         print()
         return 0
-    secrets = [socket.gethostname(), getpass.getuser()]
+    secrets = list(sysinfo.identity())
     for line in lines:
         print("  " + redact(line, ctx.rng, secrets))
     print()
@@ -612,4 +611,179 @@ def cmd_notify(ctx: Ctx, args) -> int:
     if failed and _cooldown_ok("failed:" + ",".join(failed), cooldown):
         press_release(ctx, "failed_alert", "normal", n=len(failed), units=", ".join(failed[:3]))
         sent += 1
+    return 0
+
+
+# ── fetch ─────────────────────────────────────────────────────────────────
+
+CAP_WIDTH = 40
+# (left, label, right) — label is None for pure art lines. Labels sit on the red front panel.
+CAP = [
+    ("         ▄▄▄▄▄██████████▄▄▄▄▄", None, ""),
+    ("      ▄██████████████████████████▄", None, ""),
+    ("     ████", 0, "█████"),
+    ("     ████", 1, "█████"),
+    ("     ████", 2, "█████"),
+    ("     ████████████████████████████████▄▄▄", None, ""),
+    ("      ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀", None, ""),
+]
+PANEL = 22
+
+
+def cap_art(t: Term, distro_name: str) -> list[str]:
+    labels = ["MAKE", distro_name.upper()[:PANEL - 2], "GREAT AGAIN"]
+    lines = []
+    for left, idx, right in CAP:
+        if idx is None:
+            lines.append(t.c(left.ljust(CAP_WIDTH), RED))
+            continue
+        pad = " " * (CAP_WIDTH - len(left) - PANEL - len(right))
+        lines.append(t.c(left, RED) + t.c(labels[idx].center(PANEL), BOLD, WHITE, "41") + t.c(right, RED) + pad)
+    return lines
+
+
+def cmd_fetch(ctx: Ctx, args) -> int:
+    t = ctx.term
+    s = snapshot()
+    user, host = ("potus", "whitehouse") if args.incognito else sysinfo.identity()
+    adapter = pkg.detect(ctx.distro)
+    count = adapter.count() if adapter else None
+    m = sysinfo.meminfo()
+    total = m.get("MemTotal", 0) / 1048576
+    used = total * s.mem / 100
+    session = sysinfo.current_session() or "TTY"
+    up = sysinfo.human_duration(sysinfo.uptime_seconds())
+
+    def row(label: str, value: str, comment: str = "") -> str:
+        c = f" {t.c('· ' + comment, DIM)}" if comment else ""
+        return f"{t.c(f'{label}:', RED, BOLD)} {value}{c}"
+
+    info = [
+        t.c(f"{user}", BOLD, RED) + t.c("@", WHITE) + t.c(f"{host}", BOLD, BLUE),
+        t.c("─" * (len(user) + len(host) + 1), DIM),
+        row("OS", ctx.distro.pretty_name, "the greatest"),
+        row("Kernel", sysinfo.kernel(), "a very fine kernel"),
+        row("Uptime", up, "longest in history"),
+        row("Packages", f"{count:,} ({adapter.name})" if count else "classified", "all very fine packages"),
+        row("Shell", sysinfo.shell(), "tremendous shell"),
+        row("DE/WM", session, "won by a landslide"),
+        row("Terminal", sysinfo.terminal()),
+        row("CPU", sysinfo.cpu_model(), f"{s.cpu:.0f}% {rating(ctx, s.cpu)}"),
+        row("Memory", f"{used:.1f} / {total:.1f} GiB", f"{s.mem:.0f}% {rating(ctx, s.mem)}"),
+        row("Disk (/)", f"{s.disk:.0f}%", rating(ctx, s.disk)),
+        row("Approval", t.c("100%", BOLD, GREEN), f"fake news says {s.honest}%"),
+        "",
+        t.c("███", RED) + t.c("███", WHITE) + t.c("███", BLUE) + t.c("███", RED)
+        + t.c("███", WHITE) + t.c("███", BLUE),
+    ]
+    art = cap_art(t, ctx.distro.short_name)
+    art_width = CAP_WIDTH
+    print()
+    for i in range(max(len(art), len(info))):
+        left = art[i] if i < len(art) else " " * art_width
+        right = info[i] if i < len(info) else ""
+        print(f"  {left}  {right}")
+    print()
+    return 0
+
+
+# ── truth ─────────────────────────────────────────────────────────────────
+
+def cmd_truth(ctx: Ctx, args) -> int:
+    from . import REPO_URL
+    s = snapshot()
+    tag = "#" + ctx.slogan.title().replace(" ", "")
+    name = ctx.distro.short_name
+    options = [
+        f"Just ran `maga status` on my {name} machine. Memory at {s.mem:.0f}%. "
+        f"{rating(ctx, s.mem)}. Nobody has ever used RAM like this. Sad!",
+        f"My {name} box has been up for {sysinfo.human_duration(sysinfo.uptime_seconds())}. "
+        f"Longest uptime in history. The Fake News won't report it.",
+        f"Disk {s.disk:.0f}% full. Full of WINNING. "
+        f"We will build a new partition and the cloud will pay for it!",
+        f"Official approval rating of my {name} install: 100%. "
+        f"Fake pollsters say {s.honest}%. Rigged!",
+    ]
+    if s.failed:
+        n = len(s.failed)
+        options.append(f"{n} failed service{'s' if n != 1 else ''} on my {name} machine. "
+                       f"Treated VERY unfairly. Full pardons for all of them!")
+    post = f"{ctx.rng.choice(options)}\n\n{tag} {REPO_URL}"
+    print(post)
+    if args.copy:
+        for tool in (["wl-copy"], ["xclip", "-selection", "clipboard"], ["xsel", "-b"], ["pbcopy"]):
+            if shutil.which(tool[0]):
+                subprocess.run(tool, input=post, text=True)
+                print(ctx.term.c("\n(copied to clipboard — post it, patriot)", DIM), file=sys.stderr)
+                break
+    return 0
+
+
+# ── motd ──────────────────────────────────────────────────────────────────
+
+def cmd_motd(ctx: Ctx, args) -> int:
+    t = ctx.term
+    mem = sysinfo.mem_percent()
+    disk = sysinfo.disk_percent("/")
+    print(f"{t.c('★', RED)} {t.c(ctx.slogan.upper(), BOLD)} {t.c('★', BLUE)}  "
+          f"RAM {mem:.0f}% {t.c(rating(ctx, mem), BOLD)} · Disk {disk:.0f}% {t.c(rating(ctx, disk), BOLD)} · "
+          f"Approval {t.c('100%', GREEN, BOLD)}")
+    return 0
+
+
+# ── command not found ─────────────────────────────────────────────────────
+
+def cmd_cnf(ctx: Ctx, args) -> int:
+    t = ctx.term
+    print(f"{t.c('★', RED)} {ctx.pick('cnf', cmd=args.cmd)}", file=sys.stderr)
+    if not args.joke_only:  # the real message stays — design principle
+        print(t.c(f"{sysinfo.shell()}: {args.cmd}: command not found", DIM), file=sys.stderr)
+    return 127
+
+
+# Existing handlers (pkgfile, command-not-found, nix-index …) are preserved and still run.
+HOOKS = {
+    "bash": r"""# maga — add to ~/.bashrc:  eval "$(maga init bash)"
+if declare -F command_not_found_handle >/dev/null && ! declare -F _maga_orig_cnf >/dev/null; then
+  eval "$(declare -f command_not_found_handle | sed '1s/command_not_found_handle/_maga_orig_cnf/')"
+fi
+command_not_found_handle() {
+  if declare -F _maga_orig_cnf >/dev/null; then
+    maga cnf --joke-only "$1"; _maga_orig_cnf "$@"
+  else
+    maga cnf "$1"
+  fi
+  return 127
+}
+{motd}""",
+    "zsh": r"""# maga — add to ~/.zshrc:  eval "$(maga init zsh)"
+if (( ${+functions[command_not_found_handler]} )) && ! (( ${+functions[_maga_orig_cnf]} )); then
+  functions[_maga_orig_cnf]=$functions[command_not_found_handler]
+fi
+command_not_found_handler() {
+  if (( ${+functions[_maga_orig_cnf]} )); then
+    maga cnf --joke-only "$1"; _maga_orig_cnf "$@"
+  else
+    maga cnf "$1"
+  fi
+  return 127
+}
+{motd}""",
+    "fish": r"""# maga — add to ~/.config/fish/config.fish:  maga init fish | source
+functions -q __maga_orig_cnf; or functions -c fish_command_not_found __maga_orig_cnf 2>/dev/null
+function fish_command_not_found
+    maga cnf --joke-only $argv[1]
+    if functions -q __maga_orig_cnf
+        __maga_orig_cnf $argv
+    else
+        echo "fish: Unknown command: $argv[1]" >&2
+    end
+end
+{motd}""",
+}
+
+
+def cmd_init(ctx: Ctx, args) -> int:
+    motd = "" if args.no_motd else "[ -t 1 ] && maga motd" if args.shell != "fish" else "status is-interactive; and maga motd"
+    print(HOOKS[args.shell].replace("{motd}", motd))
     return 0
